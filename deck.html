@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Cut Strip</title><style>
+@page{size:1280px 720px;margin:0}*{box-sizing:border-box;margin:0;padding:0}body{font-family:system-ui,-apple-system,sans-serif;color:#17233b}
+section{width:1280px;height:720px;overflow:hidden;padding:64px 80px;background:#f6f8fb;page-break-after:always;break-after:page;position:relative}
+h1{font-size:72px;margin-bottom:28px}h2{font-size:44px;margin-bottom:28px}p,li{font-size:27px;line-height:1.45;margin-bottom:16px}ul{padding-left:30px}
+.two{display:flex;gap:48px}.two>div{flex:1}img{display:block;max-width:100%;border:1px solid #d5dbe6;border-radius:10px}
+table{border-collapse:collapse;width:100%}td,th{font-size:25px;text-align:left;padding:13px 10px;border-bottom:1px solid #ccd3e0}.muted{color:#56657f;font-size:22px}b{color:#1747c9}
+</style></head><body>
+<section>
+<h1>Cut Strip</h1><p>Cut a tablet strip on screen and see which pieces keep name, strength, batch and expiry.</p><p>[[NAME]] · hackmas 2026</p><p class="muted">The medicine and strip shown are made up.</p>
+</section>
+<section>
+<h2>Problem</h2><p>A tablet strip with the expiry date printed once is cut in two. <b>One side no longer has it.</b></p>
+<p>On the sample 2 × 5 strip, 148 of the 265 possible pieces of two or more tablets lose batch and expiry.</p>
+<p>For: people who design foil artwork for strips.</p><p class="muted">Not yet checked: how often strips are cut this way, or whether designers want this tool.</p>
+</section>
+<section>
+<h2>Solution</h2><div class="two"><div><ul><li>Test every piece that could be sold</li><li>Find the fewest complete stamps</li><li>Split the label when a stamp does not fit</li><li>Compare with a repeating print</li><li>Export a PDF for a paper test</li></ul></div>
+<div><img src="docs/walkthrough/desktop-3-five-stamps.png" alt="Five stamps with five separate pieces coloured" style="height:470px"></div></div>
+</section>
+<section>
+<h2>Demo</h2><div class="two"><div><p>1. Cut after column 2: one piece loses details.</p><p>2. Try every piece: 148 of 265.</p><p>3. Fewest stamps: five.</p><p>4. Show proof: five separate pieces each need one.</p><p>5. Export and cut the printout.</p><p class="muted">Live: [[DEMO]]<br>Video: <a href="media/demo.mp4">media/demo.mp4</a></p></div>
+<div><img src="docs/walkthrough/desktop-2-every-piece.png" alt="148 of 265 pieces lose at least one detail" style="height:470px"></div></div>
+</section>
+<section>
+<h2>How it works</h2><ul><li>A strip is a grid of up to 16 pockets. A piece is any edge-connected group of at least the chosen size.</li>
+<li>A detail survives if one complete copy lies on the piece.</li><li>Fewest stamps: every subset of pockets is checked, so the minimum is exact for this model.</li>
+<li>Split labels: HiGHS (WebAssembly) minimises printed characters.</li><li>A separate Python solver (OR-Tools CP-SAT) checks the answers.</li><li>Static web page. No backend and no AI model in the app.</li></ul>
+</section>
+<section>
+<h2>Evidence</h2><table><tr><th>Sample, pieces of 2+ tablets</th><th>22 × 22 mm pockets</th><th>22 × 12 mm pockets</th></tr>
+<tr><td>Printed once: pieces losing a detail</td><td>148 of 265</td><td>148 of 265</td></tr>
+<tr><td>Repeating print, over all shifts</td><td>2 to 3</td><td>2 to 95</td></tr>
+<tr><td>Fewest whole stamps</td><td>0</td><td>does not fit</td></tr><tr><td>Split label</td><td>0</td><td>0</td></tr></table>
+<p style="margin-top:28px">122 stamp cases and 288 split-label cases agree between the two solvers.</p>
+<p class="muted">Reproduce: node --import tsx checks/measure.ts and ./test.sh. These are calculations, not field observations.</p>
+</section>
+<section>
+<h2>Limits</h2><ul><li>Stamps must line up with pockets. Five stamps allow ±4.2 mm across and ±5.7 mm down; the slim split layout at 2.0 mm letters allows ±1.3 and ±2.2 mm.</li>
+<li>Nothing has been printed on a foil press.</li><li>Repeating print needs no lining up and may be better on large pockets.</li>
+<li>Counts are shapes, not sales probabilities.</li><li>No pharmacist, manufacturer or patient has tested or endorsed it.</li><li>Not a check of medicine quality or legal compliance.</li></ul>
+</section>
+<section>
+<h2>What's next</h2><ul><li>Record real cut strips on the field sheet in EVIDENCE.md.</li><li>Ask a pharmacist how strips are cut and sold.</li>
+<li>Ask a foil printer where batch and expiry are added and how far print slips.</li><li>Print the sample PDFs, cut them and photograph the result.</li></ul>
+<p class="muted" style="margin-top:40px">Built with Claude agents and OpenAI Codex directed by the entrant. Code: [[REPO]]</p>
+</section>
+</body></html>

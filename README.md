@@ -1,11 +1,18 @@
 # Cut Strip
 
 When a tablet strip is cut and the expiry date is printed once, one side of the cut loses it.
+**The problem:** if a shop sells part of a strip, the buyer should still be able to read what the medicine is and when it expires.
+
 Cut Strip lets you cut a strip on screen, tries every piece that could be sold, and finds the fewest printed stamps that keep
 name, strength, batch and expiry on all of them. When a whole stamp does not fit, it splits the label across pockets.
 
 It is meant for people who design foil artwork for tablet strips. How often strips are cut this way, and whether those people want this,
 has not been checked: `EVIDENCE.md` says what is known and has a field sheet for finding out.
+
+- Live demo: [[DEMO]]
+- Demo video: [media/demo.mp4](media/demo.mp4), narrated by a synthetic voice
+- Repository: [[REPO]]
+- Slides: [deck.html](deck.html). Submission answers: [SUBMISSION.md](SUBMISSION.md)
 
 ![Split label on a slim strip sold in pieces of five or more. The expiry date runs across pockets.](docs/walkthrough/desktop-6-across-pockets.png)
 
@@ -38,6 +45,19 @@ Other things to try: one-tablet sales (every pocket needs a stamp), sliding the 
 pocket where the text no longer fits, and **Rescue label** for a strip already on the shelf.
 
 Ready-made PDFs for the paper test: `public/sample-original.pdf` and `public/sample-optimized.pdf`.
+
+## Measured results
+
+Each row is for the made-up sample label. These are counts of possible shapes, not of real sales. Run `./test.sh` or `./run.sh` once first to install packages.
+
+| Result | Command |
+|---|---|
+| Printed once: 148 of 265 possible pieces lose batch and expiry | `node --import tsx checks/measure.ts` |
+| Five whole stamps: 0 of 265 lose a detail; 533 mm² printed against 1,066 mm² for every pocket | same |
+| Repeating print: 2 to 3 of 265 on 22 × 22 mm pockets, 2 to 95 on 22 × 12 mm | same |
+| 22 × 12 mm pockets: whole stamps do not fit; a split label loses nothing, with letters up to 2.0 mm | same |
+| 122 stamp cases agree with OR-Tools CP-SAT (66 also by brute force); 288 split-label cases agree | `./test.sh` |
+| 34 Vitest and 26 Pytest tests pass (25 December 2026, macOS) | `./test.sh` |
 
 ## Method
 
@@ -94,9 +114,22 @@ To regenerate the sample PDFs: `node --import tsx checks/sample.ts`.
 - Printed area is not a cost estimate.
 - No pharmacist, manufacturer or patient has tested or endorsed it.
 
-## Disclosure
+## What was reused
 
-AI agents wrote most of the code, tests and text under the entrant's direction. No earlier project code was reused (`REUSED.md`).
+No code from an earlier project (`REUSED.md`). Research and a written spec were prepared before the event. The code here was written on
+25 December 2026, before the event dates of 30–31 December.
 
-Main libraries: React, HiGHS, pdf-lib, Vite, Vitest, jsdom, Testing Library, tsx (MIT); Lucide (ISC); TypeScript, OR-Tools (Apache-2.0); Pytest (MIT); PySide6 (LGPL-3.0, browser test only);
-DM Sans and IBM Plex Mono fonts (OFL-1.1).
+Open-source libraries and fonts:
+
+| Licence | Used |
+|---|---|
+| MIT | React, React DOM, HiGHS (`highs`), pdf-lib, Vite, Vitest, jsdom, Testing Library, tsx, type definitions, Pytest |
+| ISC | Lucide |
+| Apache-2.0 | TypeScript, OR-Tools |
+| LGPL-3.0 | PySide6 (browser test only) |
+| OFL-1.1 | DM Sans and IBM Plex Mono fonts |
+
+## AI use
+
+This project was built with Claude agents and OpenAI Codex directed by the entrant, [[NAME]]. Software agents wrote most of the code, tests
+and draft text. The app itself contains no AI model.
