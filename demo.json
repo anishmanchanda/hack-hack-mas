@@ -1,11 +1,11 @@
 {"steps": [
  {"say": "Cut Strip is for people who design tablet strip foil. It asks one question: after a strip is cut, does each piece still show its details? The medicine here is made up.", "do": "goto", "text": "/"},
- {"say": "Cut after the second column. The table below shows that one piece has lost its batch number and expiry date.", "do": "click", "selector": "button[aria-label=\"Cut after column 2 at pocket 2\"]"},
+ {"say": "Cut after the second column. The four tablets on the left now carry no batch number and no expiry date.", "do": "click", "selector": "button[aria-label=\"Cut after column 2 at pocket 2\"]"},
  {"say": "Try every piece checks each connected shape of two or more tablets. Of 265 possible pieces, 148 lose at least one detail.", "do": "click", "selector": "aside .rules button.primary"},
  {"say": "Fewest stamps searches every set of pockets. On this sample, five complete stamps keep all four details on every piece.", "do": "click", "selector": "dialog .buttons button.primary"},
  {"say": "The proof colours five separate pieces. Each needs its own stamp, so four can never be enough.", "do": "click", "selector": "section.answer button.secondary"},
  {"say": "For comparison, a repeating print needs no lining up with the pockets, but it uses about five times as much printed area.", "do": "click", "selector": "button[aria-label=\"Show Repeating print\"]"},
  {"say": "At its worst shift, three of 265 pieces still lose a detail. On pockets this large it is nearly as safe.", "do": "click", "selector": "section.shift button.secondary"},
- {"say": "Split the label places each detail separately. Here it prints no less than whole stamps. It helps on slim pockets, where a whole stamp will not fit.", "do": "click", "selector": "aside .rules button.wide + button.wide + button.wide"},
+ {"say": "Split the label places each detail separately. On this strip it prints as much as whole stamps. It helps on slim pockets, where a whole stamp will not fit.", "do": "click", "selector": "aside .rules button.wide + button.wide + button.wide"},
  {"say": "Export a PDF, print it at full size, and repeat the cut with scissors. No layout here has been tried on a foil press.", "do": "click", "selector": "header button.navy"}
 ]}

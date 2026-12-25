@@ -1,4 +1,4 @@
-Cut Strip walk-through, Chromium 140.0.7339.264 (Qt WebEngine), 2026-12-25 17:31
+Cut Strip walk-through, Chromium 140.0.7339.264 (Qt WebEngine), 2026-12-25 21:07
   sees   Strip simulator
 desktop: 1280 x 1000
   sees   Every pocket

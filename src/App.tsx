@@ -212,7 +212,7 @@ export default function App(){
             </div>
             {!fitted.fits?<p className="warn">The minimum is theoretical. A complete stamp won’t fit, so the original layout is still shown.</p>:<p>{c.min===1?'Single tablets can be sold. Every pocket needs a stamp.':'Each allowed piece contains at least one complete stamp.'} {verified&&verified.failed===0&&'Checked all '+verified.total+' pieces.'}</p>}
             {base.proof.length?<><p>{minimum} non-overlapping pieces each need their own stamp. {minimum>1?minimum-1+' cannot cover them all.':'Zero cannot cover any.'}</p>
-              <button className="secondary" onClick={()=>{reset();prove(!showProof)}}>{showProof?'Hide proof':'Show proof'}<Grid2X2/></button></>:<p>Minimum found by exhaustive search. No disjoint-piece proof is available.</p>}
+              <button className="secondary" onClick={()=>{reset();prove(!showProof);if(!showProof)showStrip()}}>{showProof?'Hide proof':'Show proof'}<Grid2X2/></button></>:<p>Minimum found by exhaustive search. No disjoint-piece proof is available.</p>}
           </section>}
           <section className="panel details">
             <div className="between"><h2>Piece details <span className="badge">{parts.length} {parts.length===1?'piece':'pieces'}</span></h2>
