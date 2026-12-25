@@ -1,16 +1,16 @@
 # Submission answers: Cut Strip
 
-Entrant: [[NAME]] (solo). Team name: Cut Strip. Event: hackmas 2026.
+Entrant: Anish Manchanda (solo). Team name: Cut Strip. Event: hackmas 2026.
 
 ## Live static web app
 
-[[DEMO]]
+https://anishmanchanda.github.io/hack-hack-mas/
 
 No account, backend or API key. Layouts and traced photos stay in the browser.
 
 ## Public source repository, with tests and setup steps
 
-[[REPO]]
+https://github.com/anishmanchanda/hack-hack-mas
 
 Setup (macOS or Linux, Node.js 22.12 or newer): `./run.sh`, then open http://localhost:8000. Tests: `./test.sh` (also needs Python 3.10 to 3.14).
 
@@ -18,7 +18,7 @@ Timing: the code was written on 25 December 2026, before the event dates of 30â€
 
 ## Demo video
 
-[[VIDEO]]
+https://anishmanchanda.github.io/hack-hack-mas/demo.mp4
 
 ## Saved comparison between the browser solver and the independent Python solver
 
