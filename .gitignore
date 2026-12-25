@@ -1,0 +1,9 @@
+node_modules/
+.venv/
+.cache/
+.pytest_cache/
+dist/
+.hackpilot/
+.claude/
+__pycache__/
+*.log
