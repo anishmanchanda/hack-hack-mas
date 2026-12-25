@@ -2,19 +2,29 @@
 import {readFileSync} from 'node:fs'
 import {afterEach,beforeEach,expect,test,vi} from 'vitest'
 import {cleanup,fireEvent,render,screen,waitFor,within} from '@testing-library/react'
+import load from 'highs'
 import App from '../src/App'
+import {sweep} from '../src/repeat'
 import {analyze} from '../src/solver'
+import {compareSplit} from '../src/split'
+
+const highs=await load()
 
 // jsdom has no Worker or modal dialog. The stand-in runs the same solver code.
 class LocalWorker{
   onmessage?:(e:{data:unknown})=>void
   live=true
-  postMessage(d:any){setTimeout(()=>this.live&&this.onmessage?.({data:analyze(d.config,d.fields)}))}
+  constructor(private url:URL|string){}
+  run(d:any){
+    const url=String(this.url)
+    return url.includes('split')?compareSplit(highs,d.config,d.label,d.blocked):url.includes('sweep')?sweep(d.config,d.label,d.gap):analyze(d.config,d.fields)
+  }
+  postMessage(d:any){setTimeout(()=>this.live&&this.onmessage?.({data:this.run(d)}))}
   terminate(){this.live=false}
 }
 beforeEach(()=>{
   vi.stubGlobal('Worker',LocalWorker)
-  vi.stubGlobal('fetch',async()=>new Response(readFileSync('public/comparison.csv','utf8')))
+  vi.stubGlobal('fetch',async(url:string)=>new Response(readFileSync('public/'+url,'utf8')))
   HTMLDialogElement.prototype.showModal=function(){this.open=true}
   HTMLDialogElement.prototype.close=function(){this.open=false}
 })
@@ -85,8 +95,45 @@ test('rescue label stays locked until text is confirmed',async()=>{
   expect(save.hasAttribute('disabled')).toBe(true)
 })
 test('solver agreement shown on the page is counted from the saved file',async()=>{
-  const n=readFileSync('public/comparison.csv','utf8').trim().split('\n').length-1
   render(<App/>)
   press('How it works')
-  await screen.findByText(`${n} of ${n}`)
+  for(const file of ['comparison.csv','split-comparison.csv']){
+    const n=readFileSync('public/'+file,'utf8').trim().split('\n').length-1
+    await screen.findByText(`${n} of ${n}`)
+  }
+})
+
+test('repeating print: the worst shift on screen matches the sweep',async()=>{
+  render(<App/>)
+  await ready()
+  press('Show Repeating print')
+  const worst=await screen.findByRole('button',{name:'Worst shift'})
+  const top=screen.getByText(/Over all shifts/).textContent!.match(/to (\d+) of/)![1]
+  fireEvent.click(worst)
+  await screen.findByText(top+' of 265 pieces lose a detail')
+})
+test('stamps survive a small slip and fail after a large one',async()=>{
+  render(<App/>)
+  await ready()
+  press('Fewest stamps')
+  await screen.findByText('±4.2 mm')
+  const slide=(v:string)=>fireEvent.change(screen.getByLabelText('Print shift across'),{target:{value:v}})
+  slide('4.2')
+  await screen.findByText('0 of 265 pieces lose a detail')
+  slide('6')
+  await waitFor(()=>expect(screen.getByText(/pieces lose a detail/).textContent).not.toMatch(/^0 /))
+})
+test('split label works on the slim strip where a whole stamp does not fit',async()=>{
+  render(<App/>)
+  fireEvent.change(screen.getByLabelText('Sample strip'),{target:{value:'2x5x22x12'}})
+  await ready()
+  press('Split the label')
+  await screen.findByText(/Checked all 265 pieces/)
+  screen.getByText('Does not fit')
+  press('Show 2.0 mm letters')
+  await screen.findByText(/lines at 2.0 mm letters/)
+  press('Keep pocket 2 clear')
+  await screen.findByText(/lines at 1.3 mm letters/)
+  press('Back to 1.4 mm letters')
+  await screen.findByText(/No split layout to show/)
 })

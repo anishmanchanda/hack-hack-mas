@@ -66,7 +66,7 @@ export function metrics(c:Config,label:Label){
   const text={...label,Batch:'B '+label.Batch,Expiry:'EXP '+label.Expiry}
   const widths=keys.map(k=>text[k].length*em*.6)
   const width=Math.max(...widths),height=4*line
-  return {text,widths,em,line,width,height,area:width*height,fits:width<=c.w-2 && height<=c.h-2}
+  return {text,widths,em,line,width,height,charArea:widths.reduce((a,b)=>a+b)*line,fits:width<=c.w-2 && height<=c.h-2}
 }
 export function makeFields(c:Config,label:Label,stamps?:number){
   const {line,text,widths}=metrics(c,label)

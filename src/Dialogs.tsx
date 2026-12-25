@@ -31,11 +31,11 @@ export function Results({report:r,c,replay,solve}:{report:Report,c:Config,replay
       <button className="primary" onClick={solve}><Stamp/>Fewest stamps</button></div>
   </>
 }
-function Agreement(){
+function Agreement({file,fields}:{file:string,fields:string}){
   const [result,set]=useState('')
   const [counts,setCounts]=useState<{same:number,total:number,brute:number}>()
   useEffect(()=>{
-    fetch('./comparison.csv').then(r=>r.ok?r.text():Promise.reject()).then(t=>{
+    fetch('./'+file).then(r=>r.ok?r.text():Promise.reject()).then(t=>{
       const [head,...rows]=t.trim().split(/\r?\n/).map(r=>r.split(','))
       const at=(k:string)=>head.indexOf(k),a=at('typescript'),b=at('cp_sat'),d=at('brute_force')
       const same=rows.filter(r=>r[a]===r[b]&&(!r[d]||r[d]===r[a])).length
@@ -43,7 +43,7 @@ function Agreement(){
     }).catch(()=>set('The saved comparison could not be loaded.'))
   },[])
   if(!counts) return <p>{result||'Loading the saved comparison…'}</p>
-  return <div className="score good"><strong>{counts.same} of {counts.total}</strong> saved cases give the same minimum in this solver and in a separate Python solver (OR-Tools CP-SAT). Brute force also checked {counts.brute} of them.</div>
+  return <div className="score good"><strong>{counts.same} of {counts.total}</strong> saved cases give the same {fields} in this app’s solver and in a separate Python solver (OR-Tools CP-SAT).{counts.brute>0&&` Brute force also checked ${counts.brute} of them.`}</div>
 }
 export function Help(){
   return <>
@@ -54,15 +54,21 @@ export function Help(){
     <p>Try every piece checks all edge-connected groups meeting the minimum, even when a leftover is smaller. Straight cuts restrict the search to rectangles. Manual cuts can still make undersized pieces.</p>
     <h3>Prove a minimum</h3>
     <p>Fewest stamps searches every pocket subset for the smallest layout that hits all allowed pieces. Each stamp repeats all four fields. Disjoint pieces give a visual lower bound when available.</p>
-    <p>Check the letter height in Edit strip. Area uses the rectangular footprint of the text block, excluding margins. The PDF uses Courier Bold and a 1 mm margin for stamps. Inspect the paper output at actual size.</p>
-    <h3>Two solvers, same answers</h3>
-    <Agreement/>
-    <div className="link-row"><a download href="./comparison.csv">Solver comparison CSV</a><a download href="./sample-original.pdf">Sample PDF</a><a download href="./sample-optimized.pdf">Optimized PDF</a></div>
+    <p>Check the letter height in Edit strip. Printed area counts one rectangle per text line, excluding margins. The PDF uses Courier Bold and a 1 mm margin for stamps. Inspect the paper output at actual size.</p>
+    <h3>Compare ways of printing</h3>
+    <p>Repeating print copies the text block over the whole foil without lining it up with the pockets. The page tests every possible shift of that pattern. Stamps must line up, so the page shows how far the print may slip before a stamp crosses a cut line. This is geometry only: no foil has been printed on a press.</p>
+    <h3>Split the label</h3>
+    <p>Each detail is placed on its own, one line per copy. The HiGHS solver minimises printed characters while every allowed piece keeps all four details and no pocket gets more lines than fit. It also finds the largest letters that still work.</p>
+    <h3>Separate solvers, same answers</h3>
+    <Agreement file="comparison.csv" fields="stamp count"/>
+    <Agreement file="split-comparison.csv" fields="split label result"/>
+    <div className="link-row"><a download href="./comparison.csv">Stamp comparison CSV</a><a download href="./split-comparison.csv">Split comparison CSV</a><a download href="./sample-original.pdf">Sample PDF</a><a download href="./sample-optimized.pdf">Optimized PDF</a></div>
   </>
 }
-export async function download(c:Config,label:Label,fields:Field[],rescue=false){
+type Drift={x:number,y:number}
+export async function download(c:Config,label:Label,fields:Field[],rescue=false,drift?:Drift){
   const {printPage,saveFile}=await import('./print')
-  saveFile(await printPage(c,label,fields,rescue),rescue?'rescue-label.pdf':'cut-strip.pdf')
+  saveFile(await printPage(c,label,fields,rescue,drift),rescue?'rescue-label.pdf':'cut-strip.pdf')
 }
 export function Rescue({c}:{c:Config}){
   const [text,setText]=useState<Label>({Name:'',Strength:'',Batch:'',Expiry:''})
@@ -78,7 +84,7 @@ export function Rescue({c}:{c:Config}){
     <button className="primary wide" disabled={!valid||!confirmed}><Download/>Download rescue PDF</button>
   </form>
 }
-export function Export({c,label,fields,warning}:{c:Config,label:Label,fields:Field[],warning:string}){
+export function Export({c,label,fields,warning,drift}:{c:Config,label:Label,fields:Field[],warning:string,drift?:Drift}){
   return <>
     <p>Export the entire foil with pocket guides, including your current field placements. Trial cuts and photos are omitted.</p>
     <div className="paper">
@@ -88,6 +94,6 @@ export function Export({c,label,fields,warning}:{c:Config,label:Label,fields:Fie
     </div>
     <p>Choose A4 landscape and print at 100% scale. Check the 50 mm reference line with a ruler.</p>
     {warning?<p className="warn">{warning}</p>:<p className="green inline"><CircleCheck/>Layout ready for a paper test</p>}
-    <button className="wide primary" disabled={!!warning} onClick={()=>download(c,label,fields)}><Download/>Download PDF</button>
+    <button className="wide primary" disabled={!!warning} onClick={()=>download(c,label,fields,false,drift)}><Download/>Download PDF</button>
   </>
 }

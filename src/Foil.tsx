@@ -5,7 +5,7 @@ import {edges,list,size,components,metrics,type Config,type Edge,type Field,samp
 export const colors=['#3263eb','#e28427','#099582','#9660cc','#dc507a','#437d99','#9d7727','#638735']
 type Props={
   c:Config,fields:Field[],cuts:number[],stamped:boolean,editing:boolean,snip:boolean,
-  photo:string,proof:number[],focus:number,onCut:(e:Edge)=>void,
+  photo:string,proof:number[],focus:number,blocked:number,onCut:(e:Edge)=>void,
   onMove:(i:number,x:number,y:number)=>void
 }
 
@@ -46,10 +46,11 @@ function Metal(){
         <path d="M-4.6 -.34H4.55" stroke="#8994a2" strokeWidth=".12"/>
       </g>
     </g>
+    <clipPath id="edge"><rect width="100%" height="100%"/></clipPath>
   </defs>
 }
 
-export function Foil({c,fields,cuts,stamped,editing,snip,photo,proof,focus,onCut,onMove}:Props){
+export function Foil({c,fields,cuts,stamped,editing,snip,photo,proof,focus,blocked,onCut,onMove}:Props){
   const [hover,setHover]=useState(-1)
   const drag=useRef<{i:number,x:number,y:number}|null>(null)
   const ref=useRef<SVGSVGElement>(null)
@@ -93,10 +94,11 @@ export function Foil({c,fields,cuts,stamped,editing,snip,photo,proof,focus,onCut
             <circle cx="2.3" cy="2.3" r="1.45" fill={colors[idx%colors.length]}/>
             <text x="2.3" y="2.9" textAnchor="middle" fill="white" fontSize="1.8" fontWeight="bold">{certificate>=0?idx+1:String.fromCharCode(65+idx)}</text>
           </>}
+          {!!(blocked&(1<<i))&&<rect x="1" y="1" width={c.w-2} height={c.h-2} rx="1" fill="#fff" opacity=".6" stroke="#bf462a" strokeWidth=".35" strokeDasharray="1 .6"/>}
           {focus!==0&&!(focus&(1<<i))&&<rect width={c.w} height={c.h} fill="#fff" opacity=".7"/>}
         </g>
       })}
-      {fields.map((f,i)=><g key={i} transform={'translate('+f.x+' '+f.y+')'} className={editing?'draggable':''}
+      <g clipPath="url(#edge)">{fields.map((f,i)=><g key={i} transform={'translate('+f.x+' '+f.y+')'} className={editing?'draggable':''}
         onPointerDown={e=>{
           if(!editing)return
           e.currentTarget.setPointerCapture(e.pointerId)
@@ -106,7 +108,7 @@ export function Foil({c,fields,cuts,stamped,editing,snip,photo,proof,focus,onCut
         {(editing||stamped||size(c)===1)&&<rect x="-.14" width={f.w+.28} height={f.h} fill={editing?'#fff':'#f5f9ff'} opacity=".87" stroke={editing?'#245ce5':'none'} strokeWidth=".14" rx=".28"/>}
         <text fontFamily="IBM Plex Mono,monospace" fontWeight="600" fontSize={em} textLength={f.w} lengthAdjust="spacingAndGlyphs"
           fill="#142f61" y={f.h*.79}>{f.text}</text>
-      </g>)}
+      </g>)}</g>
       {lines.map(e=>{
         const {x,y}=anchor(e),cut=cuts.includes(e.id),hot=hover===target(e)
         return <g key={e.id}>

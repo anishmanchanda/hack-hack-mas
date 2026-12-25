@@ -1,7 +1,7 @@
 # Sourced by run.sh and test.sh. Keeps every cache inside this folder.
 export npm_config_cache="$PWD/.cache/npm" npm_config_audit=false npm_config_fund=false npm_config_update_notifier=false
 export PIP_CACHE_DIR="$PWD/.cache/pip" PIP_DISABLE_PIP_VERSION_CHECK=1 PYTHONPYCACHEPREFIX="$PWD/.cache/pycache"
-export TMPDIR="$PWD/.cache/tmp" PLAYWRIGHT_BROWSERS_PATH="$PWD/.cache/playwright" PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
+export TMPDIR="$PWD/.cache/tmp"
 mkdir -p .cache/tmp
 
 # Lets Node load packages when parent folders are not readable. Never applied to npm: it breaks npm installs that are symlinks.
@@ -29,4 +29,10 @@ install_python() {
   echo "Installing Python packages..."
   .venv/bin/python -m pip --version >/dev/null 2>&1 || .venv/bin/python -m ensurepip || return 1
   .venv/bin/python -m pip install -q -r requirements.txt && cp requirements.txt .venv/.cut-strip
+}
+
+install_browser() {
+  .venv/bin/python -c 'import PySide6.QtWebEngineWidgets' 2>/dev/null && return
+  echo "Installing Chromium for Qt..."
+  .venv/bin/python -m pip install -q --no-cache-dir -r requirements-browser.txt
 }

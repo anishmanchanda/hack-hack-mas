@@ -23,14 +23,15 @@ export function enumerate(g:Grid) {
 
 // bad[m] means that leaving all pockets in m blank misses an allowed piece.
 // Propagate this property from subsets in O(n * 2^n).
-export function minimum(g:Grid,pieces:number[]){
+// `blocked` pockets stay unprinted. stamps is 0 if that leaves some piece without any place for a stamp.
+export function minimum(g:Grid,pieces:number[],blocked=0){
   const n=size(g),full=all(g),bad=new Uint8Array(full+1)
   for(const p of pieces) bad[p]=1
   for(let bit=1;bit<=full;bit<<=1)
     for(let m=0;m<=full;m++) if(m&bit) bad[m]|=bad[m^bit]
-  let stamps=full
+  let stamps=blocked?0:full
   for(let m=0;m<=full;m++){
-    if(!bad[full^m]&&count(m)<count(stamps)) stamps=m
+    if(!bad[full^m]&&!(m&blocked)&&(!stamps||count(m)<count(stamps))) stamps=m
   }
   const target=count(stamps)
   const proof:number[]=[]
@@ -48,7 +49,7 @@ export function minimum(g:Grid,pieces:number[]){
     }
     return false
   }
-  if(target*g.min<=n) pack(stamps,full)
+  if(target&&target*g.min<=n) pack(stamps,full)
   return {stamps,proof}
 }
 export function analyze(c:Config,fields:Field[]){

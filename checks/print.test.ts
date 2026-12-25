@@ -3,6 +3,7 @@ import {expect,test} from 'vitest'
 import {PDFDocument,PDFRawStream} from 'pdf-lib'
 import {defaults as c,makeFields,metrics,sample} from '../src/model'
 import {printPage} from '../src/print'
+import {makeRepeat,tolerance} from '../src/repeat'
 
 const mm=72/25.4
 async function read(bytes:Uint8Array){
@@ -30,4 +31,15 @@ test('rescue label prints the confirmed text once',async()=>{
   for(const t of ['TESTOL','5 mg','B Z9','EXP 01/30']) expect(strings.filter(s=>s===t)).toHaveLength(1)
   const width=metrics({...c,cap:1.6},label).width+4
   expect(lines.some(([x,y,X,Y])=>Math.abs(Math.hypot(X-x,Y-y)/mm-width)<.01)).toBe(true)
+})
+
+test('registered layouts state the slip they allow, and repeating print is clipped to the foil',async()=>{
+  const fields=makeFields(c,sample,341),{strings}=await read(await printPage(c,sample,fields,false,tolerance(c,fields)))
+  expect(strings.some(s=>s.includes('every 110 mm')&&s.includes('4.2 mm across, 5.7 mm down'))).toBe(true)
+  const doc=await PDFDocument.load(await printPage(c,sample,makeRepeat(c,sample,2,3,3)))
+  const ops=doc.context.enumerateIndirectObjects().flatMap(([,o])=>{
+    if(!(o instanceof PDFRawStream)) return []
+    try{return [inflateSync(o.getContents()).toString('latin1')]}catch{return []}
+  }).join('\n')
+  expect(ops).toMatch(/re\s+W\s+n/)
 })

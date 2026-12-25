@@ -1,0 +1,82 @@
+Cut Strip walk-through, Chromium 140.0.7339.264 (Qt WebEngine), 2026-12-25 17:31
+  sees   Strip simulator
+desktop: 1280 x 1000
+  sees   Every pocket
+  press  Cut after column 2 at pocket 2
+  sees   2 pieces
+  saved  desktop-1-cut.png
+  press  Try every piece
+  sees   148 of 265
+  saved  desktop-2-every-piece.png
+  press  Fewest stamps
+  sees   5 stamps needed
+  sees   Checked all 265 pieces
+  press  Show proof
+  sees   Hide proof
+  saved  desktop-3-five-stamps.png
+  set    Print shift across = 6
+  sees   20 of 265 pieces lose a detail
+  press  Show Repeating print
+  sees   Over all shifts
+  press  Worst shift
+  sees   3 of 265 pieces lose a detail
+  saved  desktop-4-repeating-print.png
+  set    Sample strip = 2x5x22x12
+  press  Split the label
+  sees   Does not fit
+  press  Show 2.0 mm letters
+  sees   lines at 2.0 mm letters
+  sees   Checked all 265 pieces
+  saved  desktop-5-split-label.png
+  press  Increase minimum
+  press  Increase minimum
+  press  Increase minimum
+  sees   5 tablets
+  press  Show 2.6 mm letters
+  sees   Expiry runs across pockets. Checked all
+  saved  desktop-6-across-pockets.png
+  press  Export
+  press  Download PDF
+  checks the page produced a complete PDF
+  checks no sideways scrolling
+  sees   Strip simulator
+phone: 390 x 844
+  sees   Every pocket
+  press  Cut after column 2 at pocket 2
+  sees   2 pieces
+  saved  phone-1-cut.png
+  press  Try every piece
+  sees   148 of 265
+  saved  phone-2-every-piece.png
+  press  Fewest stamps
+  sees   5 stamps needed
+  sees   Checked all 265 pieces
+  press  Show proof
+  sees   Hide proof
+  saved  phone-3-five-stamps.png
+  set    Print shift across = 6
+  sees   20 of 265 pieces lose a detail
+  press  Show Repeating print
+  sees   Over all shifts
+  press  Worst shift
+  sees   3 of 265 pieces lose a detail
+  saved  phone-4-repeating-print.png
+  set    Sample strip = 2x5x22x12
+  press  Split the label
+  sees   Does not fit
+  press  Show 2.0 mm letters
+  sees   lines at 2.0 mm letters
+  sees   Checked all 265 pieces
+  saved  phone-5-split-label.png
+  press  Increase minimum
+  press  Increase minimum
+  press  Increase minimum
+  sees   5 tablets
+  press  Show 2.6 mm letters
+  sees   Expiry runs across pockets. Checked all
+  saved  phone-6-across-pockets.png
+  press  Export
+  press  Download PDF
+  checks the page produced a complete PDF
+  checks no sideways scrolling
+PASSED, no console errors

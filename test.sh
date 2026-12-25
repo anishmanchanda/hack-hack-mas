@@ -20,8 +20,9 @@ cat .cache/pytest.log
 [ "$js" -eq 0 ] && [ "$pyc" -eq 0 ] || { echo "TESTS FAILED"; exit 1; }
 if [ "${BROWSER:-0}" = 1 ]; then
   echo "== Browser walk-through"
-  local_node checks/browser.mjs
+  install_browser
+  .venv/bin/python checks/walkthrough.py 2> .cache/walkthrough.err || { tail -20 .cache/walkthrough.err; echo "TESTS FAILED"; exit 1; }
 else
-  echo "== Browser walk-through not run. Use BROWSER=1 ./test.sh with Google Chrome installed."
+  echo "== Browser walk-through not run. BROWSER=1 ./test.sh runs it, after a large download of Chromium for Qt."
 fi
 echo "ALL SELECTED TESTS PASSED"

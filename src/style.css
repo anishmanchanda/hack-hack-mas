@@ -97,11 +97,11 @@ hr{border:0;border-top:1px solid var(--line);margin:23px 0}
 .compare h2 svg{color:#536581;width:20px;height:20px}
 .measure{margin-top:20px;font-size:14px;font-weight:530}
 .measure strong{font-weight:680}
-.measure+.measure strong{color:var(--blue)}
+
 .bar{height:8px;border-radius:8px;background:#edf1f7;overflow:hidden}
 .measure .bar{margin:8px 0 4px}
 .bar i{display:block;height:100%;border-radius:8px;background:#9aabc1;transition:width .22s}
-.measure+.measure .bar i{background:var(--blue)}
+
 small,.compare p,.muted,.trace{color:var(--muted);font-size:13px}
 .compare hr{margin:18px 0}
 .fit{font-size:14px;font-weight:680;gap:7px}
@@ -186,3 +186,21 @@ dialog::backdrop{background:#10224060;backdrop-filter:blur(3px)}
  .brand{font-size:16px}.tabs button{padding:0 6px}.details th{font-size:10px}
  .buttons{flex-direction:column;align-items:stretch}.buttons button{flex:auto}
 }
+.shift p,.keep-clear{font-size:14px;margin-top:12px}
+.shift strong{font-size:14px;text-align:right}
+.shift select{border:1px solid #ced9e6;border-radius:8px;background:white;padding:5px 7px}
+.sliders{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:16px;font-size:14px}
+.sliders label{display:grid;grid-template-columns:1fr auto;gap:8px}
+.sliders input{grid-column:1/-1;width:100%;accent-color:var(--blue)}
+.shift .between+.between,.shift p+.between{margin-top:14px}
+.split table{margin-top:14px;background:white;border-radius:10px;overflow:hidden}
+.keep-clear{border-top:1px solid #c6d8ff;padding-top:14px;color:#54637a}
+.keep-clear div{display:grid;gap:5px;margin-top:9px}
+.keep-clear button{min-height:28px;padding:0;border-color:#c9d5e6;background:white;font-size:12px;border-radius:7px}
+.keep-clear button[aria-pressed=true]{background:#bf462a;border-color:#bf462a;color:white}
+.measure .link{min-height:24px;font-size:13px}
+.measure .bar i{background:#9aabc1}
+.measure.on .bar i{background:var(--blue)}
+.measure small b{font-weight:650}
+@media(max-width:790px){.shift,.split{order:1}}
+@media(max-width:600px){.sliders{gap:14px}.shift .between,.split .between{flex-wrap:wrap}}

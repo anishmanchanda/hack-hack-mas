@@ -1,8 +1,9 @@
-import {PDFDocument,StandardFonts,rgb} from 'pdf-lib'
+import {PDFDocument,StandardFonts,clip,endPath,popGraphicsState,pushGraphicsState,rectangle,rgb} from 'pdf-lib'
 import {keys,metrics,type Config,type Label,type Field} from './model'
 
 const mm=72/25.4
-export async function printPage(c:Config,label:Label,fields:Field[],rescue=false) {
+const floor=(n:number)=>(Math.floor(n*10+1e-6)/10).toFixed(1)
+export async function printPage(c:Config,label:Label,fields:Field[],rescue=false,drift?:{x:number,y:number}) {
   const doc=await PDFDocument.create()
   const page=doc.addPage([297*mm,210*mm])
   const font=await doc.embedFont(StandardFonts.CourierBold)
@@ -27,8 +28,12 @@ export async function printPage(c:Config,label:Label,fields:Field[],rescue=false
     for(let j=1;j<c.rows;j++) line(X,Y+j*c.h,X+W,Y+j*c.h,true)
   }
   const data=rescue?keys.map((k,i)=>({text:m.text[k],x:2,y:2+i*m.line})):fields
+  // Repeating print runs off the foil edge, so clip it there.
+  page.pushOperators(pushGraphicsState(),rectangle(X*mm,(210-Y-H)*mm,W*mm,H*mm),clip(),endPath())
   for(const f of data) page.drawText(f.text,{font,size:m.em*mm,color:ink,
     x:(X+f.x)*mm,y:(210-Y-f.y-.79*m.line)*mm})
+  page.pushOperators(popGraphicsState())
+  if(drift) note(`Print repeats every ${W} mm along the strip. Allowed slip: ${floor(drift.x)} mm across, ${floor(drift.y)} mm down.`,20,Y+H+8)
   line(20,180,70,180);line(20,178,20,182);line(70,178,70,182)
   note('50 mm scale',20,188)
   note('Print survival only. This does not assess medicine quality, legal compliance or whether a strip should be cut.',20,196,9)
